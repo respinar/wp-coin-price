@@ -1,0 +1,242 @@
+.coin-price-admin__grid {
+	display: grid;
+	grid-template-columns: minmax(280px, 380px) 1fr;
+	gap: 20px;
+	align-items: start;
+	margin-top: 16px;
+}
+
+.coin-price-admin .card,
+.coin-price-admin .coin-price-prices-card {
+	background: #fff;
+	border: 1px solid #c3c4c7;
+	border-radius: 4px;
+	box-sizing: border-box;
+	padding: 16px 20px;
+	box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04);
+	min-width: unset;
+	max-width: none;
+	width: 100%;
+}
+
+.coin-price-admin--prices.card,
+.coin-price-admin--prices .card,
+.coin-price-admin--prices .coin-price-prices-card {
+	max-width: none !important;
+	width: 100% !important;
+}
+
+.coin-price-admin .card h2,
+.coin-price-admin .coin-price-prices-card h2 {
+	margin-top: 0;
+	font-size: 1.1em;
+}
+
+.coin-price-admin__form .form-table {
+	table-layout: fixed;
+	width: 100%;
+}
+
+.coin-price-admin__form .form-table th {
+	padding-inline-end: 12px;
+	width: 82px;
+}
+
+.coin-price-admin__form .form-table td {
+	width: auto;
+}
+
+.coin-price-admin__form .regular-text {
+	box-sizing: border-box;
+	max-width: 100%;
+	width: 100%;
+}
+
+
+.coin-price-admin__table {
+	width: 100%;
+}
+
+.coin-price-admin__table .col-handle {
+	width: 32px;
+	cursor: move;
+	color: #787c82;
+}
+
+.coin-price-admin__table tr.ui-sortable-helper {
+	background: #f6f7f7;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+.coin-price-change.up {
+	color: #d63638;
+}
+
+.coin-price-change.down {
+	color: #00a32a;
+}
+
+.coin-price-badge {
+	display: inline-block;
+	padding: 2px 8px;
+	border-radius: 3px;
+	font-size: 12px;
+}
+
+.coin-price-badge--on {
+	background: #edfaef;
+	color: #007017;
+}
+
+.coin-price-badge--off {
+	background: #f0f0f1;
+	color: #50575e;
+}
+
+.coin-price-actions a.coin-price-delete {
+	color: #b32d2e;
+}
+
+.coin-price-admin__history {
+	margin-top: 24px;
+	padding-top: 16px;
+	border-top: 1px solid #dcdcde;
+}
+
+.coin-price-admin__history h3 {
+	margin: 0 0 8px;
+}
+
+.coin-price-admin__list-header {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	align-items: center;
+	justify-content: space-between;
+	margin-bottom: 12px;
+}
+
+.coin-price-admin__list-header h2 {
+	margin: 0;
+}
+
+.coin-price-admin__filter select {
+	min-width: 180px;
+}
+
+.coin-price-admin__thumb img {
+	border-radius: 4px;
+	object-fit: cover;
+}
+
+.coin-price-admin__no-image {
+	color: #a7aaad;
+}
+
+.coin-price-image-field__preview img {
+	max-width: 120px;
+	height: auto;
+	border-radius: 4px;
+	border: 1px solid #dcdcde;
+}
+
+.coin-price-admin--prices .coin-price-prices-card {
+	padding: 16px 20px;
+	width: 100%;
+}
+
+.coin-price-admin--prices .coin-price-bulk-form {
+	width: 100%;
+}
+
+.coin-price-bulk-rows .coin-price-bulk-row {
+	background: #f6f9fc;
+}
+
+.coin-price-bulk-row__coin {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.coin-price-bulk-row__thumb {
+	border-radius: 4px;
+	object-fit: cover;
+}
+
+.coin-price-bulk-row__specs {
+	display: block;
+	font-size: 12px;
+	color: #646970;
+	font-weight: 400;
+}
+
+.coin-price-bulk-row__latest small {
+	display: block;
+	margin-top: 4px;
+	color: #646970;
+}
+
+.coin-price-bulk-submit-row td {
+	padding-top: 16px;
+	padding-bottom: 16px;
+	background: #f6f9fc;
+	border-top: 2px solid #c3c4c7;
+}
+
+.coin-price-input {
+	max-width: 180px;
+}
+
+.coin-price-history-table {
+	margin-top: 20px;
+}
+
+.coin-price-history-table th,
+.coin-price-history-table td {
+	vertical-align: top;
+}
+
+.coin-price-history-date {
+	white-space: nowrap;
+	width: 150px;
+}
+
+.coin-price-history-cell {
+	min-width: 150px;
+}
+
+.coin-price-history-prices,
+.coin-price-history-cell .coin-price-change,
+.coin-price-history-cell .coin-price-actions {
+	display: block;
+}
+
+.coin-price-history-prices span {
+	display: block;
+}
+
+.coin-price-history-empty {
+	color: #a7aaad;
+}
+
+.coin-price-history-meta small {
+	display: block;
+	margin-top: 4px;
+	color: #646970;
+}
+
+.coin-price-inline-edit {
+	margin: 16px 0;
+	padding: 12px 16px;
+}
+
+.coin-price-inline-edit label {
+	margin-inline-start: 12px;
+}
+
+@media (max-width: 960px) {
+	.coin-price-admin__grid {
+		grid-template-columns: 1fr;
+	}
+}
