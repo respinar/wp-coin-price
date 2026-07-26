@@ -1,3 +1,19 @@
+/** Coin Price — Frontend styles.
+ *
+ * Themes can override these rules via their own stylesheet.
+ * CSS Custom Properties (variables) are used throughout so you can
+ * re-theme colours without fighting specificity:
+ *
+ *   --cp-border
+ *   --cp-header-bg
+ *   --cp-header-text
+ *   --cp-up
+ *   --cp-down
+ *   --cp-row-hover
+ *
+ * The built-in stylesheet can be turned off entirely from PHP:
+ *   add_filter( 'coin_price_enqueue_styles', '__return_false' );
+ */
 .coin-price-table-wrap {
 	--cp-border: #e2e4e8;
 	--cp-header-bg: #1a3a5c;

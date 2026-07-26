@@ -62,8 +62,8 @@ class Coin_Price_Admin {
 
 		add_submenu_page(
 			self::PAGE_TYPES,
-			__( 'انواع سکه', 'coin-price' ),
-			__( 'انواع سکه', 'coin-price' ),
+			__( 'سکه‌ها', 'coin-price' ),
+			__( 'سکه‌ها', 'coin-price' ),
 			'manage_options',
 			self::PAGE_TYPES,
 			array( $this, 'render_types_page' )
