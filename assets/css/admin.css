@@ -69,11 +69,11 @@
 }
 
 .coin-price-change.up {
-	color: #d63638;
+	color: #00a32a;
 }
 
 .coin-price-change.down {
-	color: #00a32a;
+	color: #d63638;
 }
 
 .coin-price-badge {
@@ -114,6 +114,24 @@
 	align-items: center;
 	justify-content: space-between;
 	margin-bottom: 12px;
+}
+
+.coin-price-currency-form {
+	margin: 0 0 12px;
+}
+
+.coin-price-currency-form p {
+	margin: 0;
+}
+
+.coin-price-currency-form input[type="text"] {
+	max-width: 160px;
+	vertical-align: middle;
+}
+
+.coin-price-currency-form .button {
+	vertical-align: middle;
+	margin-inline-start: 4px;
 }
 
 .coin-price-admin__list-header h2 {

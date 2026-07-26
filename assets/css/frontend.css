@@ -2,8 +2,8 @@
 	--cp-border: #e2e4e8;
 	--cp-header-bg: #1a3a5c;
 	--cp-header-text: #fff;
-	--cp-up: #c62828;
-	--cp-down: #0d7a3e;
+	--cp-up: #0d7a3e;
+	--cp-down: #c62828;
 	--cp-row-hover: #f7f9fc;
 	font-family: inherit;
 	max-width: 100%;
@@ -111,6 +111,13 @@
 	display: block;
 }
 
+.coin-price-table__currency {
+	font-size: 0.82em;
+	font-weight: 400;
+	color: #5c6370;
+	margin-inline-start: 2px;
+}
+
 .coin-price-table__price-change {
 	display: block;
 	margin-top: 3px;
@@ -125,6 +132,22 @@
 
 .coin-price-table__price-change.is-down {
 	color: var(--cp-down);
+}
+
+.coin-price-table__arrow {
+	display: inline-block;
+	width: 0;
+	height: 0;
+	margin-inline-end: 4px;
+	vertical-align: middle;
+	border-style: solid;
+	border-width: 0 4px 5px 4px;
+	border-color: transparent transparent currentColor transparent;
+	transition: transform 0.2s ease;
+}
+
+.coin-price-table__price-change.is-down .coin-price-table__arrow {
+	transform: rotate(180deg);
 }
 
 .coin-price-table__chart-head {
@@ -151,6 +174,13 @@
 	border-color: #9eb6ca;
 }
 
+.coin-price-table__chart-toggle:focus-visible,
+.coin-price-chart__period:focus-visible,
+.coin-price-chart__coin-select:focus-visible {
+	outline: 2px solid var(--cp-header-bg);
+	outline-offset: 2px;
+}
+
 .coin-price-table__chart-icon {
 	width: 19px;
 	height: 19px;
@@ -170,6 +200,25 @@
 	margin: 0;
 	border-width: 0;
 	border-radius: 0;
+}
+
+/* Smooth expand / collapse */
+.coin-price-table__chart-inner {
+	max-height: 0;
+	opacity: 0;
+	overflow: hidden;
+	transition: max-height 0.4s ease, opacity 0.3s ease;
+}
+
+.coin-price-table__chart-row:not([hidden]) .coin-price-table__chart-inner {
+	max-height: 600px;
+	opacity: 1;
+}
+
+@media (max-width: 600px) {
+	.coin-price-table__chart-row:not([hidden]) .coin-price-table__chart-inner {
+		max-height: 800px;
+	}
 }
 
 @media (max-width: 600px) {
@@ -343,5 +392,92 @@
 @media (max-width: 768px) {
 	.coin-price-charts-grid {
 		grid-template-columns: 1fr;
+	}
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+	.coin-price-table__chart-inner {
+		transition: none;
+	}
+
+	.coin-price-table__arrow {
+		transition: none;
+	}
+}
+
+/* Dark mode */
+@media (prefers-color-scheme: dark) {
+	.coin-price-table-wrap,
+	.coin-price-chart-wrap,
+	.coin-price-charts-group {
+		--cp-border: #3a3f4b;
+		--cp-header-bg: #1e2d42;
+		--cp-header-text: #e8eaf0;
+		--cp-row-hover: #242830;
+	}
+
+	.coin-price-table {
+		background: #1a1d23;
+		color: #e2e4e8;
+	}
+
+	.coin-price-table__updated,
+	.coin-price-table__specs,
+	.coin-price-chart__empty {
+		color: #a0a6b1;
+	}
+
+	.coin-price-table__no-image {
+		color: #5c6370;
+	}
+
+	.coin-price-table__chart-toggle {
+		background: #242830;
+		border-color: var(--cp-border);
+		color: #b0b8c8;
+	}
+
+	.coin-price-table__chart-toggle:hover,
+	.coin-price-table__chart-toggle[aria-expanded="true"] {
+		background: #2c3140;
+		border-color: #4a5366;
+	}
+
+	.coin-price-table__chart-row td {
+		background: #1e2229;
+	}
+
+	.coin-price-chart-wrap {
+		background: #1a1d23;
+		color: #e2e4e8;
+	}
+
+	.coin-price-chart__period {
+		background: #242830;
+		border-color: var(--cp-border);
+		color: #b0b8c8;
+	}
+
+	.coin-price-chart__period.is-active {
+		background: var(--cp-header-bg);
+		border-color: var(--cp-header-bg);
+		color: var(--cp-header-text);
+	}
+
+	.coin-price-chart__coin-select {
+		background: #242830;
+		border-color: var(--cp-border);
+		color: #e2e4e8;
+	}
+
+	.coin-price-table__currency {
+		color: #a0a6b1;
+	}
+
+	.coin-price-table__chart-toggle:focus-visible,
+	.coin-price-chart__period:focus-visible,
+	.coin-price-chart__coin-select:focus-visible {
+		outline-color: #6b8db5;
 	}
 }

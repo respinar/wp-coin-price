@@ -85,14 +85,14 @@ class Coin_Price_Types {
 	 * @return array<int, array<string, mixed>>
 	 */
 	public function get_enabled() {
-		return array_values(
-			array_filter(
-				$this->get_all(),
-				static function ( $row ) {
-					return ! empty( $row['enabled'] );
-				}
-			)
+		global $wpdb;
+
+		$rows = $wpdb->get_results(
+			'SELECT * FROM ' . $this->table_name() . ' WHERE enabled = 1 ORDER BY sort_order ASC, name ASC',
+			ARRAY_A
 		);
+
+		return is_array( $rows ) ? array_map( array( $this, 'normalize_row' ), $rows ) : array();
 	}
 
 	/**
@@ -208,6 +208,10 @@ class Coin_Price_Types {
 
 		$result = $wpdb->replace( $this->table_name(), $data, $format );
 
+		if ( false !== $result ) {
+			Coin_Price_Prices::instance()->clear_price_cache();
+		}
+
 		return false !== $result;
 	}
 
@@ -220,11 +224,17 @@ class Coin_Price_Types {
 
 		Coin_Price_Prices::instance()->delete_for_coin( $id );
 
-		return (bool) $wpdb->delete(
+		$deleted = (bool) $wpdb->delete(
 			$this->table_name(),
 			array( 'id' => sanitize_key( $id ) ),
 			array( '%s' )
 		);
+
+		if ( $deleted ) {
+			Coin_Price_Prices::instance()->clear_price_cache();
+		}
+
+		return $deleted;
 	}
 
 	/**
@@ -244,6 +254,8 @@ class Coin_Price_Types {
 				array( '%s' )
 			);
 		}
+
+		Coin_Price_Prices::instance()->clear_price_cache();
 	}
 
 	/**

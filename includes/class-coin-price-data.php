@@ -33,16 +33,24 @@ class Coin_Price_Data {
 	 * @return array<int, array<string, mixed>>
 	 */
 	public function get_visible_with_prices() {
-		$items = array();
-		$prices = Coin_Price_Prices::instance();
+		$cache_key = 'coin_price_visible';
+		$cached    = get_transient( $cache_key );
+		if ( false !== $cached ) {
+			return $cached;
+		}
+
+		$items      = array();
+		$prices     = Coin_Price_Prices::instance();
+		$latest_map   = $prices->get_latest_for_all_coins();
+		$previous_map = $prices->get_previous_for_all_coins( array_keys( $latest_map ), $latest_map );
 
 		foreach ( Coin_Price_Types::instance()->get_enabled() as $type ) {
-			$latest = $prices->get_latest_for_coin( $type['id'] );
+			$latest = $latest_map[ $type['id'] ] ?? null;
 			if ( ! $latest ) {
 				continue;
 			}
 
-			$previous            = $prices->get_previous_for_coin( $type['id'], $latest['recorded_at'], (int) $latest['id'] );
+			$previous            = $previous_map[ $type['id'] ] ?? null;
 			$buy_change          = $previous ? (float) $latest['buy_price'] - (float) $previous['buy_price'] : 0.0;
 			$sell_change         = $previous ? (float) $latest['sell_price'] - (float) $previous['sell_price'] : 0.0;
 			$buy_change_percent  = $previous && 0.0 !== (float) $previous['buy_price'] ? ( $buy_change / (float) $previous['buy_price'] ) * 100 : 0.0;
@@ -65,6 +73,7 @@ class Coin_Price_Data {
 			);
 		}
 
+		set_transient( $cache_key, $items, HOUR_IN_SECONDS );
 		return $items;
 	}
 
@@ -74,6 +83,13 @@ class Coin_Price_Data {
 	 */
 	public function resolve_coin( $value ) {
 		return Coin_Price_Types::instance()->resolve( $value );
+	}
+
+	/**
+	 * @return string
+	 */
+	public static function get_currency() {
+		return apply_filters( 'coin_price_currency', get_option( 'coin_price_currency', __( 'تومان', 'coin-price' ) ) );
 	}
 
 	/**
