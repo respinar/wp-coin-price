@@ -113,6 +113,7 @@ class Coin_Price_Frontend {
 		$show_image  = 'yes' === $atts['show_image'];
 		$show_specs  = 'yes' === $atts['show_specs'];
 		$title       = sanitize_text_field( $atts['title'] );
+		$currency    = Coin_Price_Data::get_currency();
 
 		ob_start();
 		include COIN_PRICE_PATH . 'templates/prices-table.php';
@@ -244,7 +245,7 @@ class Coin_Price_Frontend {
 				'buy'      => __( 'خرید', 'coin-price' ),
 				'sell'     => __( 'فروش', 'coin-price' ),
 				'noData'   => __( 'برای این بازه قیمتی ثبت نشده است.', 'coin-price' ),
-				'currency' => __( 'تومان', 'coin-price' ),
+				'currency' => Coin_Price_Data::get_currency(),
 			),
 		);
 	}

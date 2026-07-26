@@ -12,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
  */
 class Coin_Price_Install {
 
-	const DB_VERSION        = '2.0';
+	const DB_VERSION        = '2.1';
 	const DB_VERSION_OPTION = 'coin_price_db_version';
 
 	/**
@@ -36,6 +36,10 @@ class Coin_Price_Install {
 	 */
 	public static function activate() {
 		self::maybe_upgrade();
+
+		if ( false === get_option( 'coin_price_currency' ) ) {
+			add_option( 'coin_price_currency', __( 'تومان', 'coin-price' ) );
+		}
 	}
 
 	/**

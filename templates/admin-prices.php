@@ -51,6 +51,10 @@ $history_columns = array_values(
 		<div class="notice notice-error is-dismissible"><p><?php echo esc_html( rawurldecode( wp_unslash( $_GET['error'] ) ) ); ?></p></div>
 	<?php endif; ?>
 
+	<?php
+	$currency = Coin_Price_Data::get_currency();
+	?>
+
 	<?php if ( empty( $types ) ) : ?>
 		<div class="notice notice-warning"><p><?php esc_html_e( 'ابتدا از بخش «انواع سکه» حداقل یک نوع سکه تعریف کنید.', 'coin-price' ); ?></p></div>
 	<?php else : ?>
@@ -92,8 +96,8 @@ $history_columns = array_values(
 					<thead>
 						<tr>
 							<th><?php esc_html_e( 'سکه', 'coin-price' ); ?></th>
-							<th><?php esc_html_e( 'قیمت خرید (تومان)', 'coin-price' ); ?></th>
-							<th><?php esc_html_e( 'قیمت فروش (تومان)', 'coin-price' ); ?></th>
+							<th><?php echo esc_html( sprintf( /* translators: %s: currency */ __( 'قیمت خرید (%s)', 'coin-price' ), $currency ) ); ?></th>
+							<th><?php echo esc_html( sprintf( /* translators: %s: currency */ __( 'قیمت فروش (%s)', 'coin-price' ), $currency ) ); ?></th>
 							<th><?php esc_html_e( 'آخرین قیمت ثبت‌شده', 'coin-price' ); ?></th>
 						</tr>
 					</thead>

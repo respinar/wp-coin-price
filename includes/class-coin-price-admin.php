@@ -12,8 +12,9 @@ defined( 'ABSPATH' ) || exit;
  */
 class Coin_Price_Admin {
 
-	const PAGE_TYPES  = 'coin-price';
-	const PAGE_PRICES = 'coin-price-prices';
+	const PAGE_TYPES    = 'coin-price';
+	const PAGE_PRICES   = 'coin-price-prices';
+	const PAGE_SETTINGS = 'coin-price-settings';
 
 	/**
 	 * @var self|null
@@ -41,6 +42,7 @@ class Coin_Price_Admin {
 		add_action( 'admin_post_coin_price_record_save', array( $this, 'handle_price_save' ) );
 		add_action( 'admin_post_coin_price_bulk_save', array( $this, 'handle_bulk_save' ) );
 		add_action( 'admin_post_coin_price_record_delete', array( $this, 'handle_price_delete' ) );
+		add_action( 'admin_post_coin_price_settings_save', array( $this, 'handle_settings_save' ) );
 		add_action( 'wp_ajax_coin_type_reorder', array( $this, 'handle_type_reorder' ) );
 	}
 
@@ -75,6 +77,15 @@ class Coin_Price_Admin {
 			self::PAGE_PRICES,
 			array( $this, 'render_prices_page' )
 		);
+
+		add_submenu_page(
+			self::PAGE_TYPES,
+			__( 'تنظیمات', 'coin-price' ),
+			__( 'تنظیمات', 'coin-price' ),
+			'manage_options',
+			self::PAGE_SETTINGS,
+			array( $this, 'render_settings_page' )
+		);
 	}
 
 	/**
@@ -85,8 +96,9 @@ class Coin_Price_Admin {
 		$current_page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$is_types     = 'toplevel_page_' . self::PAGE_TYPES === $hook || self::PAGE_TYPES === $current_page;
 		$is_prices    = 'coin-price_page_' . self::PAGE_PRICES === $hook || self::PAGE_PRICES === $current_page;
+		$is_settings  = 'coin-price_page_' . self::PAGE_SETTINGS === $hook || self::PAGE_SETTINGS === $current_page;
 
-		if ( ! $is_types && ! $is_prices ) {
+		if ( ! $is_types && ! $is_prices && ! $is_settings ) {
 			return;
 		}
 
@@ -170,13 +182,7 @@ class Coin_Price_Admin {
 		$total     = $prices->count_history_matrix( $filter );
 		$max_pages = (int) ceil( $total / $per_page );
 
-		$latest_prices = array();
-		foreach ( $types as $type ) {
-			$latest = $prices->get_latest_for_coin( $type['id'] );
-			if ( $latest ) {
-				$latest_prices[ $type['id'] ] = $latest;
-			}
-		}
+		$latest_prices = $prices->get_latest_for_all_coins();
 
 		include COIN_PRICE_PATH . 'templates/admin-prices.php';
 	}
@@ -325,6 +331,37 @@ class Coin_Price_Admin {
 	}
 
 	/**
+	 * @return void
+	 */
+	public function render_settings_page() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'دسترسی مجاز نیست.', 'coin-price' ) );
+		}
+
+		$message = isset( $_GET['message'] ) ? sanitize_key( wp_unslash( $_GET['message'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+
+		include COIN_PRICE_PATH . 'templates/admin-settings.php';
+	}
+
+	/**
+	 * @return void
+	 */
+	public function handle_settings_save() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'دسترسی مجاز نیست.', 'coin-price' ) );
+		}
+
+		check_admin_referer( 'coin_price_settings_save', 'coin_price_settings_nonce' );
+
+		$currency = isset( $_POST['currency'] ) ? sanitize_text_field( wp_unslash( $_POST['currency'] ) ) : '';
+		if ( '' !== $currency ) {
+			update_option( 'coin_price_currency', $currency );
+		}
+
+		$this->redirect_settings( 'saved' );
+	}
+
+	/**
 	 * @param string               $message Message key.
 	 * @param array<string, mixed> $extra Extra query args.
 	 * @return void
@@ -335,6 +372,27 @@ class Coin_Price_Admin {
 				array_merge(
 					array(
 						'page'    => self::PAGE_TYPES,
+						'message' => $message,
+					),
+					$extra
+				),
+				admin_url( 'admin.php' )
+			)
+		);
+		exit;
+	}
+
+	/**
+	 * @param string               $message Message key.
+	 * @param array<string, mixed> $extra Extra query args.
+	 * @return void
+	 */
+	private function redirect_settings( $message, $extra = array() ) {
+		wp_safe_redirect(
+			add_query_arg(
+				array_merge(
+					array(
+						'page'    => self::PAGE_SETTINGS,
 						'message' => $message,
 					),
 					$extra

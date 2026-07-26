@@ -73,7 +73,8 @@ class Coin_Price_Prices {
 			recorded_at datetime NOT NULL,
 			PRIMARY KEY  (id),
 			KEY coin_id (coin_id),
-			KEY recorded_at (recorded_at)
+			KEY recorded_at (recorded_at),
+			KEY coin_recorded (coin_id, recorded_at)
 		) {$charset};";
 
 		dbDelta( $sql );
@@ -169,14 +170,19 @@ class Coin_Price_Prices {
 		);
 
 		if ( ! empty( $row['id'] ) ) {
-			$result = $wpdb->update(
+			$existing = $this->get_by_id( (int) $row['id'] );
+			$from_at  = $existing ? min( $existing['recorded_at'], $row['recorded_at'] ) : $row['recorded_at'];
+
+			$wpdb->update(
 				$this->table_name(),
 				$data,
 				array( 'id' => (int) $row['id'] ),
 				array( '%s', '%f', '%f', '%f', '%f', '%s' ),
 				array( '%d' )
 			);
-			$this->recalculate_changes_for_coin( $row['coin_id'] );
+
+			$this->recalculate_changes_from( $row['coin_id'], $from_at, 0 );
+			$this->clear_price_cache();
 			return (int) $row['id'];
 		}
 
@@ -186,7 +192,8 @@ class Coin_Price_Prices {
 			array( '%s', '%f', '%f', '%f', '%f', '%s' )
 		);
 
-		$this->recalculate_changes_for_coin( $row['coin_id'] );
+		$this->recalculate_changes_from( $row['coin_id'], $row['recorded_at'], (int) $wpdb->insert_id );
+		$this->clear_price_cache();
 		return (int) $wpdb->insert_id;
 	}
 
@@ -202,8 +209,10 @@ class Coin_Price_Prices {
 			return new WP_Error( 'coin_price_bulk_empty', __( 'حداقل یک قیمت وارد کنید.', 'coin-price' ) );
 		}
 
-		$recorded_at = $recorded_at ?: gmdate( 'Y-m-d H:i:s' );
-		$saved       = 0;
+		$recorded_at    = $recorded_at ?: gmdate( 'Y-m-d H:i:s' );
+		$saved          = 0;
+		$affected_coins = array();
+		global $wpdb;
 
 		foreach ( $entries as $entry ) {
 			$entry['id']          = 0;
@@ -211,18 +220,38 @@ class Coin_Price_Prices {
 
 			$previous = $this->get_previous_for_coin( $entry['coin_id'], $recorded_at, 0 );
 			if ( $previous ) {
-				$sell                           = (float) $entry['sell_price'];
-				$base                           = (float) $previous['sell_price'];
-				$entry['change_amount']         = $sell - $base;
-				$entry['change_percent']        = 0.0 !== $base ? ( $entry['change_amount'] / $base ) * 100 : 0.0;
+				$sell                    = (float) $entry['sell_price'];
+				$base                    = (float) $previous['sell_price'];
+				$entry['change_amount']  = $sell - $base;
+				$entry['change_percent'] = 0.0 !== $base ? ( $entry['change_amount'] / $base ) * 100 : 0.0;
 			} else {
 				$entry['change_amount']  = 0.0;
 				$entry['change_percent'] = 0.0;
 			}
 
-			$this->save( $entry );
-			++$saved;
+			$wpdb->insert(
+				$this->table_name(),
+				array(
+					'coin_id'        => $entry['coin_id'],
+					'buy_price'      => $entry['buy_price'],
+					'sell_price'     => $entry['sell_price'],
+					'change_amount'  => $entry['change_amount'],
+					'change_percent' => $entry['change_percent'],
+					'recorded_at'    => $entry['recorded_at'],
+				),
+				array( '%s', '%f', '%f', '%f', '%f', '%s' )
+			);
+
+			if ( false !== $wpdb->insert_id ) {
+				++$saved;
+				$affected_coins[ $entry['coin_id'] ] = true;
+			}
 		}
+
+		foreach ( array_keys( $affected_coins ) as $coin_id ) {
+			$this->recalculate_changes_from( $coin_id, $recorded_at, 0 );
+		}
+		$this->clear_price_cache();
 
 		return $saved;
 	}
@@ -311,7 +340,8 @@ class Coin_Price_Prices {
 		);
 
 		if ( $deleted ) {
-			$this->recalculate_changes_for_coin( $row['coin_id'] );
+			$this->recalculate_changes_from( $row['coin_id'], $row['recorded_at'], 0 );
+			$this->clear_price_cache();
 		}
 
 		return $deleted;
@@ -517,6 +547,156 @@ class Coin_Price_Prices {
 	}
 
 	/**
+	 * Get latest price for every coin in a single query.
+	 *
+	 * Uses a subquery that ties on both recorded_at and id to avoid duplicates
+	 * when multiple rows share the same recorded_at timestamp.
+	 *
+	 * @return array<string, array<string, mixed>> Keyed by coin_id.
+	 */
+	public function get_latest_for_all_coins() {
+		global $wpdb;
+
+		$table = $this->table_name();
+		$rows  = $wpdb->get_results(
+			"SELECT p.* FROM {$table} p
+			INNER JOIN (
+				SELECT coin_id, MAX(recorded_at) AS max_at, MAX(id) AS max_id
+				FROM {$table}
+				GROUP BY coin_id
+			) latest ON latest.coin_id = p.coin_id
+				AND latest.max_at = p.recorded_at
+				AND latest.max_id = p.id
+			ORDER BY p.coin_id ASC",
+			ARRAY_A
+		);
+
+		$result = array();
+		if ( is_array( $rows ) ) {
+			foreach ( $rows as $row ) {
+				$result[ $row['coin_id'] ] = $this->normalize_row( $row );
+			}
+		}
+
+		return $result;
+	}
+
+	/**
+	 * Get previous price (one record before the latest) for multiple coins in a single query.
+	 *
+	 * When $latest_map is provided, a precise UNION ALL query is used which works on
+	 * every MySQL version. Without it, window functions are used on MySQL 8+ and a
+	 * safe correlated-subquery fallback on 5.7+.
+	 *
+	 * @param array<int, string>               $coin_ids   List of coin ids.
+	 * @param array<string, array<string, mixed>> $latest_map Keyed by coin_id (optional).
+	 * @return array<string, array<string, mixed>|null> Keyed by coin_id.
+	 */
+	public function get_previous_for_all_coins( array $coin_ids, array $latest_map = array() ) {
+		if ( empty( $coin_ids ) ) {
+			return array();
+		}
+
+		global $wpdb;
+		$table = $this->table_name();
+
+		// Prefer a precise UNION ALL when we already know the latest row for each coin.
+		if ( ! empty( $latest_map ) ) {
+			$unions = array();
+			$union_params = array();
+			foreach ( $coin_ids as $coin_id ) {
+				$latest = $latest_map[ $coin_id ] ?? null;
+				if ( ! $latest ) {
+					continue;
+				}
+				$unions[] = "(SELECT * FROM {$table} WHERE coin_id = %s AND (recorded_at < %s OR (recorded_at = %s AND id != %d)) ORDER BY recorded_at DESC, id DESC LIMIT 1)";
+				$union_params[] = sanitize_key( $coin_id );
+				$union_params[] = $latest['recorded_at'];
+				$union_params[] = $latest['recorded_at'];
+				$union_params[] = (int) $latest['id'];
+			}
+
+			if ( empty( $unions ) ) {
+				return array_fill_keys( $coin_ids, null );
+			}
+
+			$rows = $wpdb->get_results( $wpdb->prepare( implode( ' UNION ALL ', $unions ), $union_params ), ARRAY_A );
+
+			$result = array_fill_keys( $coin_ids, null );
+			if ( is_array( $rows ) ) {
+				foreach ( $rows as $row ) {
+					$result[ $row['coin_id'] ] = $this->normalize_row( $row );
+				}
+			}
+			return $result;
+		}
+
+		$placeholders = implode( ', ', array_fill( 0, count( $coin_ids ), '%s' ) );
+		$params       = array_map( 'sanitize_key', $coin_ids );
+
+		$has_windows = version_compare( $wpdb->db_version(), '8.0.0', '>=' );
+
+		if ( $has_windows ) {
+			$sql = "SELECT * FROM (
+				SELECT *, ROW_NUMBER() OVER (PARTITION BY coin_id ORDER BY recorded_at DESC, id DESC) AS rn
+				FROM {$table}
+				WHERE coin_id IN ({$placeholders})
+			) ranked WHERE rn = 2";
+		} else {
+			// Find rows where exactly one newer row exists for the same coin.
+			$sql = "SELECT p1.* FROM {$table} p1
+				WHERE p1.coin_id IN ({$placeholders})
+				AND (
+					SELECT COUNT(*) FROM {$table} p2
+					WHERE p2.coin_id = p1.coin_id
+					AND (
+						p2.recorded_at > p1.recorded_at
+						OR (p2.recorded_at = p1.recorded_at AND p2.id > p1.id)
+					)
+				) = 1
+				ORDER BY p1.coin_id ASC";
+		}
+
+		$rows = $wpdb->get_results( $wpdb->prepare( $sql, $params ), ARRAY_A );
+
+		$result = array_fill_keys( $coin_ids, null );
+		if ( is_array( $rows ) ) {
+			foreach ( $rows as $row ) {
+				$result[ $row['coin_id'] ] = $this->normalize_row( $row );
+			}
+		}
+
+		return $result;
+	}
+
+	const HISTORY_CACHE_VERSION_OPTION = 'coin_price_history_cache_version';
+
+	/**
+	 * Clear frontend price cache and bump the history REST cache version.
+	 *
+	 * @return void
+	 */
+	public function clear_price_cache() {
+		delete_transient( 'coin_price_visible' );
+		$this->bump_history_cache_version();
+	}
+
+	/**
+	 * @return int
+	 */
+	public function get_history_cache_version() {
+		return (int) get_option( self::HISTORY_CACHE_VERSION_OPTION, 1 );
+	}
+
+	/**
+	 * @return void
+	 */
+	public function bump_history_cache_version() {
+		$version = $this->get_history_cache_version();
+		update_option( self::HISTORY_CACHE_VERSION_OPTION, $version + 1 );
+	}
+
+	/**
 	 * @param string $coin_id Coin id.
 	 * @param string $period Period slug.
 	 * @return array<int, array<string, mixed>>
@@ -562,7 +742,7 @@ class Coin_Price_Prices {
 			case 'week':
 				return $now - 7 * DAY_IN_SECONDS;
 			case 'year':
-				return $now - 365 * DAY_IN_SECONDS;
+				return (int) strtotime( '-1 year', $now );
 			default:
 				return $now - 30 * DAY_IN_SECONDS;
 		}
@@ -615,14 +795,26 @@ class Coin_Price_Prices {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function rest_get_history( WP_REST_Request $request ) {
+		$limited = $this->check_rate_limit();
+		if ( is_wp_error( $limited ) ) {
+			return $limited;
+		}
+
 		$coin_id = sanitize_key( $request->get_param( 'coin_id' ) );
-		$coin    = Coin_Price_Types::instance()->get_by_id( $coin_id );
+		$period  = $this->sanitize_period( $request->get_param( 'period' ) );
+
+		$cache_key = 'coin_price_rest_h_' . $this->get_history_cache_version() . "_{$coin_id}_{$period}";
+		$cached    = get_transient( $cache_key );
+		if ( false !== $cached ) {
+			return rest_ensure_response( $cached );
+		}
+
+		$coin = Coin_Price_Types::instance()->get_by_id( $coin_id );
 
 		if ( ! $coin || empty( $coin['enabled'] ) ) {
 			return new WP_Error( 'coin_price_not_found', __( 'سکه یافت نشد.', 'coin-price' ), array( 'status' => 404 ) );
 		}
 
-		$period = $this->sanitize_period( $request->get_param( 'period' ) );
 		$points = $this->get_series( $coin_id, $period );
 
 		$payload = array();
@@ -637,14 +829,39 @@ class Coin_Price_Prices {
 			);
 		}
 
-		return rest_ensure_response(
-			array(
-				'coin_id'   => $coin_id,
-				'coin_name' => $coin['name'],
-				'period'    => $period,
-				'points'    => $payload,
-			)
+		$response_data = array(
+			'coin_id'   => $coin_id,
+			'coin_name' => $coin['name'],
+			'period'    => $period,
+			'points'    => $payload,
 		);
+
+		set_transient( $cache_key, $response_data, 5 * MINUTE_IN_SECONDS );
+
+		return rest_ensure_response( $response_data );
+	}
+
+	/**
+	 * Simple rate limiter for public REST endpoint.
+	 *
+	 * @return true|WP_Error
+	 */
+	private function check_rate_limit() {
+		$ip      = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : 'unknown';
+		$key     = 'coin_price_rl_' . md5( $ip );
+		$allowed = 60;
+
+		$current = (int) get_transient( $key );
+		if ( $current >= $allowed ) {
+			return new WP_Error(
+				'coin_price_rate_limit',
+				__( 'تعداد درخواست‌ها بیش از حد مجاز است. لطفاً کمی صبر کنید.', 'coin-price' ),
+				array( 'status' => 429 )
+			);
+		}
+
+		set_transient( $key, $current + 1, MINUTE_IN_SECONDS );
+		return true;
 	}
 
 	/**
@@ -659,7 +876,7 @@ class Coin_Price_Prices {
 		$row = $wpdb->get_row(
 			$wpdb->prepare(
 				'SELECT * FROM ' . $this->table_name() . '
-				WHERE coin_id = %s AND recorded_at < %s AND id != %d
+				WHERE coin_id = %s AND recorded_at <= %s AND id != %d
 				ORDER BY recorded_at DESC, id DESC
 				LIMIT 1',
 				sanitize_key( $coin_id ),
@@ -673,27 +890,36 @@ class Coin_Price_Prices {
 	}
 
 	/**
+	 * Recalculate change values from a specific point onward.
+	 *
 	 * @param string $coin_id Coin id.
+	 * @param string $from_at Recorded at (GMT mysql).
+	 * @param int    $from_id Starting id to exclude from the previous lookup.
 	 * @return void
 	 */
-	private function recalculate_changes_for_coin( $coin_id ) {
+	private function recalculate_changes_from( $coin_id, $from_at, $from_id = 0 ) {
 		global $wpdb;
 
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
 				'SELECT id, sell_price FROM ' . $this->table_name() . '
-				WHERE coin_id = %s
+				WHERE coin_id = %s AND (recorded_at > %s OR (recorded_at = %s AND id > %d))
 				ORDER BY recorded_at ASC, id ASC',
-				sanitize_key( $coin_id )
+				sanitize_key( $coin_id ),
+				$from_at,
+				$from_at,
+				(int) $from_id
 			),
 			ARRAY_A
 		);
 
-		if ( ! is_array( $rows ) ) {
+		if ( ! is_array( $rows ) || empty( $rows ) ) {
 			return;
 		}
 
-		$previous_sell = null;
+		$previous      = $this->get_previous_for_coin( $coin_id, $from_at, (int) $from_id );
+		$previous_sell = $previous ? (float) $previous['sell_price'] : null;
+
 		foreach ( $rows as $row ) {
 			$sell = (float) $row['sell_price'];
 			if ( null === $previous_sell ) {
@@ -726,10 +952,35 @@ class Coin_Price_Prices {
 	private function downsample_daily( $points ) {
 		$by_day = array();
 		foreach ( $points as $point ) {
-			$day            = gmdate( 'Y-m-d', (int) $point['timestamp'] );
-			$by_day[ $day ] = $point;
+			$day = gmdate( 'Y-m-d', (int) $point['timestamp'] );
+			if ( ! isset( $by_day[ $day ] ) ) {
+				$by_day[ $day ] = array(
+					'buy_prices'  => array(),
+					'sell_prices' => array(),
+					'timestamp'   => (int) $point['timestamp'],
+					'recorded_at' => $point['recorded_at'],
+				);
+			}
+			$by_day[ $day ]['buy_prices'][]  = (float) $point['buy_price'];
+			$by_day[ $day ]['sell_prices'][] = (float) $point['sell_price'];
 		}
-		return array_values( $by_day );
+
+		$result = array();
+		foreach ( $by_day as $day => $data ) {
+			$buy_avg  = array_sum( $data['buy_prices'] ) / count( $data['buy_prices'] );
+			$sell_avg = array_sum( $data['sell_prices'] ) / count( $data['sell_prices'] );
+
+			$result[] = array(
+				'timestamp'      => strtotime( $day . ' UTC' ),
+				'recorded_at'    => $day . ' 00:00:00',
+				'buy_price'      => round( $buy_avg, 2 ),
+				'sell_price'     => round( $sell_avg, 2 ),
+				'change_amount'  => 0.0,
+				'change_percent' => 0.0,
+			);
+		}
+
+		return $result;
 	}
 
 	/**
