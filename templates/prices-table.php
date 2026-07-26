@@ -54,8 +54,8 @@ $table_colspan = ( $show_image ? 1 : 0 ) + 4;
 					</th>
 				</tr>
 			</thead>
-			<tbody>
 				<?php foreach ( $items as $item ) : ?>
+				<tbody class="coin-price-item">
 					<?php
 					$buy_change  = (float) ( $item['buy_change'] ?? 0 );
 					$sell_change = (float) ( $item['sell_change'] ?? 0 );
@@ -65,7 +65,7 @@ $table_colspan = ( $show_image ? 1 : 0 ) + 4;
 					$sell_cls    = $sell_change >= 0 ? 'is-up' : 'is-down';
 					$specs       = Coin_Price_Data::format_specs( $item );
 					?>
-					<tr>
+					<tr class="coin-price-row">
 						<?php if ( $show_image ) : ?>
 							<td class="coin-price-table__image" data-label="<?php esc_attr_e( 'تصویر', 'coin-price' ); ?>">
 								<?php if ( ! empty( $item['image_url'] ) ) : ?>
@@ -144,8 +144,8 @@ $table_colspan = ( $show_image ? 1 : 0 ) + 4;
 							</div>
 						</td>
 					</tr>
+				</tbody>
 				<?php endforeach; ?>
-			</tbody>
 		</table>
 	</div>
 </div>
