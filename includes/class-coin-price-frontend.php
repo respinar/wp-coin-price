@@ -49,7 +49,15 @@ class Coin_Price_Frontend {
 	 * @return void
 	 */
 	public function register_assets() {
-		$chart_script = COIN_PRICE_PATH . 'assets/js/chart.js';
+		$frontend_style = COIN_PRICE_PATH . 'assets/css/frontend.css';
+		$chart_script   = COIN_PRICE_PATH . 'assets/js/chart.js';
+
+		wp_register_style(
+			'coin-price-frontend',
+			COIN_PRICE_URL . 'assets/css/frontend.css',
+			array(),
+			file_exists( $frontend_style ) ? (string) filemtime( $frontend_style ) : COIN_PRICE_VERSION
+		);
 
 		/**
 		 * Filter whether to register / enqueue the plugin chart script bundle.
@@ -98,6 +106,7 @@ class Coin_Price_Frontend {
 			return '';
 		}
 
+		wp_enqueue_style( 'coin-price-frontend' );
 		if ( apply_filters( 'coin_price_enqueue_scripts', true ) ) {
 			wp_enqueue_script( 'coin-price-chart' );
 		}
@@ -157,6 +166,7 @@ class Coin_Price_Frontend {
 
 		$chart_id = $this->next_chart_id();
 
+		wp_enqueue_style( 'coin-price-frontend' );
 		if ( apply_filters( 'coin_price_enqueue_scripts', true ) ) {
 			wp_enqueue_script( 'coin-price-chart' );
 		}
@@ -200,6 +210,7 @@ class Coin_Price_Frontend {
 		$title   = sanitize_text_field( $atts['title'] );
 		$group_id = 'coin-price-charts-group-' . $this->next_chart_id();
 
+		wp_enqueue_style( 'coin-price-frontend' );
 		if ( apply_filters( 'coin_price_enqueue_scripts', true ) ) {
 			wp_enqueue_script( 'coin-price-chart' );
 		}
