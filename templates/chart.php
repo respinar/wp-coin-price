@@ -55,7 +55,7 @@ $period_labels = Coin_Price_Prices::instance()->get_period_labels();
 		<?php endif; ?>
 	</div>
 
-	<div class="coin-price-chart__canvas-wrap" style="height: <?php echo esc_attr( (string) $chart_height ); ?>px;">
+	<div class="coin-price-chart__canvas-wrap" style="position: relative; height: <?php echo esc_attr( (string) $chart_height ); ?>px;">
 		<canvas id="<?php echo esc_attr( $chart_id ); ?>" aria-label="<?php echo esc_attr( $chart_title ); ?>"></canvas>
 	</div>
 
