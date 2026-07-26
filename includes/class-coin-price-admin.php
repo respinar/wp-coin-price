@@ -60,27 +60,22 @@ class Coin_Price_Admin {
 			58
 		);
 
-		// Remove WordPress auto-created submenu so we can control exact order.
-		remove_submenu_page( self::PAGE_TYPES, self::PAGE_TYPES );
-
 		add_submenu_page(
 			self::PAGE_TYPES,
-			__( 'افزودن قیمت', 'coin-price' ),
-			__( 'افزودن قیمت', 'coin-price' ),
+			__( 'سکه‌ها', 'coin-price' ),
+			__( 'سکه‌ها', 'coin-price' ),
 			'manage_options',
-			self::PAGE_PRICES,
-			array( $this, 'render_prices_page' ),
-			10
+			self::PAGE_TYPES,
+			array( $this, 'render_types_page' )
 		);
 
 		add_submenu_page(
 			self::PAGE_TYPES,
-			__( 'سکه‌ها', 'coin-price' ),
-			__( 'سکه‌ها', 'coin-price' ),
+			__( 'قیمت‌ها', 'coin-price' ),
+			__( 'قیمت‌ها', 'coin-price' ),
 			'manage_options',
-			self::PAGE_TYPES,
-			array( $this, 'render_types_page' ),
-			20
+			self::PAGE_PRICES,
+			array( $this, 'render_prices_page' )
 		);
 
 		add_submenu_page(
@@ -89,8 +84,7 @@ class Coin_Price_Admin {
 			__( 'تنظیمات', 'coin-price' ),
 			'manage_options',
 			self::PAGE_SETTINGS,
-			array( $this, 'render_settings_page' ),
-			30
+			array( $this, 'render_settings_page' )
 		);
 	}
 

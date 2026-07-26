@@ -29,7 +29,7 @@ $history_columns = array_values(
 );
 ?>
 <div class="wrap coin-price-admin coin-price-admin--prices">
-	<h1><?php esc_html_e( 'افزودن قیمت', 'coin-price' ); ?></h1>
+	<h1><?php esc_html_e( 'قیمت‌ها', 'coin-price' ); ?></h1>
 
 	<?php if ( 'bulk_saved' === $message ) : ?>
 		<div class="notice notice-success is-dismissible">
