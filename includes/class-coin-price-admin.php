@@ -65,8 +65,8 @@ class Coin_Price_Admin {
 
 		add_submenu_page(
 			self::PAGE_TYPES,
-			__( 'قیمت‌ها', 'coin-price' ),
-			__( 'قیمت‌ها', 'coin-price' ),
+			__( 'افزودن قیمت', 'coin-price' ),
+			__( 'افزودن قیمت', 'coin-price' ),
 			'manage_options',
 			self::PAGE_PRICES,
 			array( $this, 'render_prices_page' ),
