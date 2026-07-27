@@ -3,7 +3,7 @@
  * Plugin Name:       Coin Price
  * Plugin URI:        https://github.com/example/coin-price
  * Description:       مدیریت انواع سکه، ثبت قیمت با تاریخ و ساعت، و نمایش جدول و نمودار در سایت.
- * Version:           2.0.0
+ * Version:           2.1.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Hamid
@@ -16,7 +16,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'COIN_PRICE_VERSION', '2.0.0' );
+define( 'COIN_PRICE_VERSION', '2.1.0' );
 define( 'COIN_PRICE_FILE', __FILE__ );
 define( 'COIN_PRICE_PATH', plugin_dir_path( __FILE__ ) );
 define( 'COIN_PRICE_URL', plugin_dir_url( __FILE__ ) );

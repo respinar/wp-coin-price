@@ -67,7 +67,7 @@ $grid_cols = $show_image
 				?>
 				<div class="coin-price-row" role="row">
 					<?php if ( $show_image ) : ?>
-						<div class="coin-price-table__image" role="cell" data-label="<?php esc_attr_e( 'تصویر', 'coin-price' ); ?>">
+						<div class="coin-price-table__image" role="cell">
 							<?php if ( ! empty( $item['image_url'] ) ) : ?>
 								<img src="<?php echo esc_url( $item['image_url'] ); ?>" alt="<?php echo esc_attr( $item['name'] ); ?>" width="48" height="48" loading="lazy" />
 							<?php else : ?>
@@ -75,7 +75,7 @@ $grid_cols = $show_image
 							<?php endif; ?>
 						</div>
 					<?php endif; ?>
-						<div class="coin-price-table__name" role="cell" data-label="<?php esc_attr_e( 'سکه', 'coin-price' ); ?>">
+						<div class="coin-price-table__name" role="cell">
 							<strong><?php echo esc_html( $item['name'] ); ?></strong>
 							<?php if ( $show_specs && $specs ) : ?>
 								<span class="coin-price-table__specs"><?php echo esc_html( $specs ); ?></span>
@@ -105,7 +105,7 @@ $grid_cols = $show_image
 								<?php endif; ?>
 							</span>
 						</div>
-						<div class="coin-price-table__chart-action" role="cell" data-label="<?php esc_attr_e( 'نمودار', 'coin-price' ); ?>">
+						<div class="coin-price-table__chart-action" role="cell">
 							<button
 								type="button"
 								class="coin-price-table__chart-toggle"
