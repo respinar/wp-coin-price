@@ -161,7 +161,6 @@
 .coin-price-table__buy,
 .coin-price-table__sell,
 .coin-price-table__chart-action {
-	direction: ltr;
 	text-align: end;
 }
 
