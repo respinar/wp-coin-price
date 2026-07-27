@@ -436,7 +436,7 @@
 
 	.coin-price-row {
 		display: grid;
-		grid-template-columns: 1fr 1fr;
+		grid-template-columns: 1fr 1fr auto;
 		gap: 14px;
 		align-items: center;
 	}
@@ -459,18 +459,26 @@
 		margin-bottom: 5px;
 	}
 
-	/* When there is no coin image, name still spans full width */
+	.coin-price-table__image {
+		grid-column: 1;
+		grid-row: 1;
+	}
+
+	.coin-price-table__name {
+		grid-column: 2;
+		grid-row: 1;
+		font-size: 1.15rem;
+	}
+
+	/* When there is no coin image, name spans the first two columns */
 	.coin-price-row > .coin-price-table__name:first-child {
-		grid-column: 1 / -1;
+		grid-column: 1 / 3;
+		grid-row: 1;
 	}
 
 	.coin-price-table__image img {
 		width: 56px;
 		height: 56px;
-	}
-
-	.coin-price-table__name {
-		font-size: 1.15rem;
 	}
 
 	/* Price alignment adjustment on mobile cards */
@@ -480,10 +488,11 @@
 	}
 
 	.coin-price-table__chart-action {
-		grid-column: 1 / -1;
+		grid-column: 3;
+		grid-row: 1;
 		display: flex;
 		justify-content: flex-start;
-		padding-top: 4px;
+		padding-top: 0;
 	}
 
 	/* Chart row inside the same card */
