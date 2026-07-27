@@ -96,6 +96,12 @@
 }
 
 /* Coin image */
+.coin-price-table__image {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
 .coin-price-table__image img {
 	width: 48px;
 	height: 48px;
@@ -129,6 +135,14 @@
 	color: var(--cp-muted);
 }
 
+/* Price stack (price + currency + change) */
+.coin-price-table__price-stack {
+	display: inline-flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 4px 6px;
+}
+
 /* Prices */
 .coin-price-table__price {
 	font-size: 1.1rem;
@@ -156,7 +170,6 @@
 	display: inline-flex;
 	align-items: center;
 	gap: 4px;
-	margin-top: 6px;
 	padding: 5px 12px;
 	border-radius: 999px;
 	font-size: 0.82rem;
@@ -269,7 +282,7 @@
 }
 
 .coin-price-table__chart-row:not([hidden]) .coin-price-table__chart-inner {
-	max-height: 700px;
+	max-height: 1200px;
 	opacity: 1;
 }
 
