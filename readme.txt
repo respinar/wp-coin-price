@@ -4,7 +4,7 @@ Tags: gold, coin, price, tgju, chart, history
 Requires at least: 6.0
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 2.0.0
+Stable tag: 2.1.0
 License: GPLv2 or later
 
 Bundled third-party library: Chart.js 4.4.9 (MIT) — https://www.chartjs.org/
@@ -67,6 +67,13 @@ Bundled third-party library: Chart.js 4.4.9 (MIT) — https://www.chartjs.org/
 * Confirm before leaving unsaved bulk price form
 
 == Changelog ==
+
+= 2.1.0 =
+* بازطراحی فرانت‌اند: جدول قیمت به کارت‌های شناور و رسپانسیو
+* استایل مدرن مالی (Typography، سایه نرم، انیمیشن‌های سبک)
+* نمایش واحد پول در سمت چپ عدد در حالت راست‌چین
+* دکمه نمودار با وضعیت‌های Hover / باز / بسته
+* بهبود نمایش موبایل (stack خرید/فروش در صفحه‌های بسیار کوچک)
 
 = 2.0.0 =
 * جداسازی «انواع سکه» و «قیمت‌ها» در پنل مدیریت
