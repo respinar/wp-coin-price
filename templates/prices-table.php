@@ -1,6 +1,6 @@
 <?php
 /**
- * Frontend prices table.
+ * Frontend prices list.
  *
  * @package CoinPrice
  * @var array<int, array<string, mixed>> $items
@@ -20,7 +20,9 @@ foreach ( $items as $item ) {
 	}
 }
 
-$table_colspan = ( $show_image ? 1 : 0 ) + 4;
+$grid_cols = $show_image
+	? '60px minmax(0, 1.5fr) 1fr 1fr 60px'
+	: 'minmax(0, 1.5fr) 1fr 1fr 60px';
 ?>
 <div class="coin-price-table-wrap" dir="auto">
 	<?php if ( $title ) : ?>
@@ -39,51 +41,50 @@ $table_colspan = ( $show_image ? 1 : 0 ) + 4;
 		</p>
 	<?php endif; ?>
 
-	<div class="coin-price-table-scroll">
-		<table class="coin-price-table">
-			<thead>
-				<tr>
+	<div class="coin-price-list" role="table" style="--cp-cols: <?php echo esc_attr( $grid_cols ); ?>;">
+		<div class="coin-price-list__header" role="row">
+			<?php if ( $show_image ) : ?>
+				<div role="columnheader"><?php esc_html_e( 'تصویر', 'coin-price' ); ?></div>
+			<?php endif; ?>
+			<div role="columnheader"><?php esc_html_e( 'سکه', 'coin-price' ); ?></div>
+			<div role="columnheader"><?php echo esc_html( sprintf( /* translators: %s: currency */ __( 'خرید (%s)', 'coin-price' ), $currency ) ); ?></div>
+			<div role="columnheader"><?php echo esc_html( sprintf( /* translators: %s: currency */ __( 'فروش (%s)', 'coin-price' ), $currency ) ); ?></div>
+			<div role="columnheader" class="coin-price-table__chart-head">
+				<span class="coin-price-sr-only"><?php esc_html_e( 'نمودار', 'coin-price' ); ?></span>
+			</div>
+		</div>
+
+		<?php foreach ( $items as $item ) : ?>
+			<div class="coin-price-item" role="rowgroup">
+				<?php
+				$buy_change  = (float) ( $item['buy_change'] ?? 0 );
+				$sell_change = (float) ( $item['sell_change'] ?? 0 );
+				$buy_pct     = (float) ( $item['buy_change_percent'] ?? 0 );
+				$sell_pct    = (float) ( $item['sell_change_percent'] ?? 0 );
+				$buy_cls     = $buy_change >= 0 ? 'is-up' : 'is-down';
+				$sell_cls    = $sell_change >= 0 ? 'is-up' : 'is-down';
+				$specs       = Coin_Price_Data::format_specs( $item );
+				?>
+				<div class="coin-price-row" role="row">
 					<?php if ( $show_image ) : ?>
-						<th scope="col"><?php esc_html_e( 'تصویر', 'coin-price' ); ?></th>
+						<div class="coin-price-table__image" role="cell" data-label="<?php esc_attr_e( 'تصویر', 'coin-price' ); ?>">
+							<?php if ( ! empty( $item['image_url'] ) ) : ?>
+								<img src="<?php echo esc_url( $item['image_url'] ); ?>" alt="<?php echo esc_attr( $item['name'] ); ?>" width="48" height="48" loading="lazy" />
+							<?php else : ?>
+								<span class="coin-price-table__no-image">—</span>
+							<?php endif; ?>
+						</div>
 					<?php endif; ?>
-					<th scope="col"><?php esc_html_e( 'سکه', 'coin-price' ); ?></th>
-					<th scope="col"><?php echo esc_html( sprintf( /* translators: %s: currency */ __( 'خرید (%s)', 'coin-price' ), $currency ) ); ?></th>
-					<th scope="col"><?php echo esc_html( sprintf( /* translators: %s: currency */ __( 'فروش (%s)', 'coin-price' ), $currency ) ); ?></th>
-					<th scope="col" class="coin-price-table__chart-head">
-						<span class="coin-price-sr-only"><?php esc_html_e( 'نمودار', 'coin-price' ); ?></span>
-					</th>
-				</tr>
-			</thead>
-			<tbody>
-				<?php foreach ( $items as $item ) : ?>
-					<?php
-					$buy_change  = (float) ( $item['buy_change'] ?? 0 );
-					$sell_change = (float) ( $item['sell_change'] ?? 0 );
-					$buy_pct     = (float) ( $item['buy_change_percent'] ?? 0 );
-					$sell_pct    = (float) ( $item['sell_change_percent'] ?? 0 );
-					$buy_cls     = $buy_change >= 0 ? 'is-up' : 'is-down';
-					$sell_cls    = $sell_change >= 0 ? 'is-up' : 'is-down';
-					$specs       = Coin_Price_Data::format_specs( $item );
-					?>
-					<tr>
-						<?php if ( $show_image ) : ?>
-							<td class="coin-price-table__image" data-label="<?php esc_attr_e( 'تصویر', 'coin-price' ); ?>">
-								<?php if ( ! empty( $item['image_url'] ) ) : ?>
-									<img src="<?php echo esc_url( $item['image_url'] ); ?>" alt="<?php echo esc_attr( $item['name'] ); ?>" width="40" height="40" loading="lazy" />
-								<?php else : ?>
-									<span class="coin-price-table__no-image">—</span>
-								<?php endif; ?>
-							</td>
-						<?php endif; ?>
-						<td class="coin-price-table__name" data-label="<?php esc_attr_e( 'سکه', 'coin-price' ); ?>">
+						<div class="coin-price-table__name" role="cell" data-label="<?php esc_attr_e( 'سکه', 'coin-price' ); ?>">
 							<strong><?php echo esc_html( $item['name'] ); ?></strong>
 							<?php if ( $show_specs && $specs ) : ?>
 								<span class="coin-price-table__specs"><?php echo esc_html( $specs ); ?></span>
 							<?php endif; ?>
-						</td>
-						<td class="coin-price-table__buy" data-label="<?php esc_attr_e( 'خرید', 'coin-price' ); ?>">
+						</div>
+						<div class="coin-price-table__buy" role="cell" data-label="<?php esc_attr_e( 'خرید', 'coin-price' ); ?>">
 							<span class="coin-price-table__price-stack">
-								<span class="coin-price-table__price"><?php echo esc_html( Coin_Price_Data::format_price( $item['buy_price'] ) ); ?> <span class="coin-price-table__currency"><?php echo esc_html( $currency ); ?></span></span>
+								<span class="coin-price-table__price"><?php echo esc_html( Coin_Price_Data::format_price( $item['buy_price'] ) ); ?></span>
+								<span class="coin-price-table__currency"><?php echo esc_html( $currency ); ?></span>
 								<?php if ( $show_change ) : ?>
 									<span class="coin-price-table__price-change <?php echo esc_attr( $buy_cls ); ?>">
 										<span class="coin-price-table__arrow" aria-hidden="true"></span>
@@ -91,10 +92,11 @@ $table_colspan = ( $show_image ? 1 : 0 ) + 4;
 									</span>
 								<?php endif; ?>
 							</span>
-						</td>
-						<td class="coin-price-table__sell" data-label="<?php esc_attr_e( 'فروش', 'coin-price' ); ?>">
+						</div>
+						<div class="coin-price-table__sell" role="cell" data-label="<?php esc_attr_e( 'فروش', 'coin-price' ); ?>">
 							<span class="coin-price-table__price-stack">
-								<span class="coin-price-table__price"><?php echo esc_html( Coin_Price_Data::format_price( $item['sell_price'] ) ); ?> <span class="coin-price-table__currency"><?php echo esc_html( $currency ); ?></span></span>
+								<span class="coin-price-table__price"><?php echo esc_html( Coin_Price_Data::format_price( $item['sell_price'] ) ); ?></span>
+								<span class="coin-price-table__currency"><?php echo esc_html( $currency ); ?></span>
 								<?php if ( $show_change ) : ?>
 									<span class="coin-price-table__price-change <?php echo esc_attr( $sell_cls ); ?>">
 										<span class="coin-price-table__arrow" aria-hidden="true"></span>
@@ -102,8 +104,8 @@ $table_colspan = ( $show_image ? 1 : 0 ) + 4;
 									</span>
 								<?php endif; ?>
 							</span>
-						</td>
-						<td class="coin-price-table__chart-action" data-label="<?php esc_attr_e( 'نمودار', 'coin-price' ); ?>">
+						</div>
+						<div class="coin-price-table__chart-action" role="cell" data-label="<?php esc_attr_e( 'نمودار', 'coin-price' ); ?>">
 							<button
 								type="button"
 								class="coin-price-table__chart-toggle"
@@ -124,10 +126,10 @@ $table_colspan = ( $show_image ? 1 : 0 ) + 4;
 									?>
 								</span>
 							</button>
-						</td>
-					</tr>
-					<tr id="<?php echo esc_attr( $item['chart_id'] ); ?>-row" class="coin-price-table__chart-row" hidden>
-						<td colspan="<?php echo esc_attr( (string) $table_colspan ); ?>">
+						</div>
+					</div>
+					<div id="<?php echo esc_attr( $item['chart_id'] ); ?>-row" class="coin-price-table__chart-row" role="row" hidden>
+						<div role="cell">
 							<div class="coin-price-table__chart-inner">
 								<?php
 								$chart_id            = $item['chart_id'];
@@ -142,10 +144,9 @@ $table_colspan = ( $show_image ? 1 : 0 ) + 4;
 								include COIN_PRICE_PATH . 'templates/chart.php';
 								?>
 							</div>
-						</td>
-					</tr>
-				<?php endforeach; ?>
-			</tbody>
-		</table>
+						</div>
+					</div>
+				</div>
+			<?php endforeach; ?>
+		</div>
 	</div>
-</div>
