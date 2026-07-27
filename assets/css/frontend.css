@@ -53,26 +53,19 @@
 }
 
 /* ========================================
-   Desktop Table
+   Desktop List
    ======================================== */
-.coin-price-table-scroll {
-	overflow-x: auto;
-	background: var(--cp-card);
-	border-radius: var(--cp-radius);
-	box-shadow: var(--cp-shadow-sm);
-	padding: 8px 0;
+.coin-price-list {
+	display: flex;
+	flex-direction: column;
+	gap: var(--cp-gap);
 }
 
-.coin-price-table {
-	width: 100%;
-	border-collapse: collapse;
-	min-width: 320px;
-}
-
-/* Header */
-.coin-price-table thead th {
+.coin-price-list__header {
+	display: grid;
+	grid-template-columns: var(--cp-cols);
+	gap: 16px;
 	padding: 14px 24px;
-	text-align: start;
 	font-weight: 600;
 	font-size: 0.8rem;
 	color: var(--cp-muted);
@@ -81,29 +74,25 @@
 	white-space: nowrap;
 }
 
-/* Row group (each coin) */
+/* Each coin is a floating card */
 .coin-price-item {
-	transition: filter var(--cp-transition);
+	background: var(--cp-card);
+	border-radius: var(--cp-radius);
+	box-shadow: var(--cp-shadow-sm);
+	padding: 18px 24px;
+	transition: box-shadow var(--cp-transition), transform var(--cp-transition);
 }
 
 .coin-price-item:hover {
-	filter: drop-shadow(var(--cp-shadow-hover));
+	box-shadow: var(--cp-shadow-hover);
+	transform: translateY(-2px);
 }
 
-.coin-price-row td {
-	padding: 18px 24px;
-	vertical-align: middle;
-	border-bottom: 1px solid #F1F5F9;
-	transition: background var(--cp-transition), transform var(--cp-transition);
-}
-
-.coin-price-item:hover .coin-price-row td {
-	background: #F7F9FC;
-	transform: translateY(-1px);
-}
-
-.coin-price-item:last-child .coin-price-row td {
-	border-bottom: none;
+.coin-price-row {
+	display: grid;
+	grid-template-columns: var(--cp-cols);
+	gap: 16px;
+	align-items: center;
 }
 
 /* Coin image */
@@ -261,9 +250,15 @@
 /* ========================================
    Inline Chart Row (expand / collapse)
    ======================================== */
-.coin-price-table__chart-row td {
-	padding: 0;
-	background: transparent;
+.coin-price-table__chart-row {
+	display: none;
+}
+
+.coin-price-table__chart-row:not([hidden]) {
+	display: block;
+	margin-top: 16px;
+	padding-top: 16px;
+	border-top: 1px solid var(--cp-border);
 }
 
 .coin-price-table__chart-inner {
@@ -276,11 +271,6 @@
 .coin-price-table__chart-row:not([hidden]) .coin-price-table__chart-inner {
 	max-height: 700px;
 	opacity: 1;
-}
-
-.coin-price-table__chart-row:not([hidden]) td {
-	padding-top: 16px;
-	border-top: 1px solid var(--cp-border);
 }
 
 /* ========================================
@@ -419,39 +409,17 @@
    Mobile: Independent Cards
    ======================================== */
 @media (max-width: 640px) {
-	.coin-price-table-scroll {
-		overflow: visible;
-		background: transparent;
-		box-shadow: none;
-		padding: 0;
+	.coin-price-list {
+		gap: 16px;
 	}
 
-	.coin-price-table {
-		display: block;
-	}
-
-	.coin-price-table thead {
+	.coin-price-list__header {
 		display: none;
 	}
 
-	/* Each coin becomes a true floating card */
+	/* Each coin is already a floating card */
 	.coin-price-item {
-		display: block;
-		background: var(--cp-card);
-		border-radius: var(--cp-radius);
-		box-shadow: var(--cp-shadow-sm);
 		padding: 20px;
-		margin-bottom: 16px;
-		transition: box-shadow var(--cp-transition), transform var(--cp-transition);
-	}
-
-	.coin-price-item:hover {
-		box-shadow: var(--cp-shadow-hover);
-		transform: translateY(-2px);
-	}
-
-	.coin-price-item:hover .coin-price-table__image img {
-		transform: scale(1.08);
 	}
 
 	.coin-price-row {
@@ -461,14 +429,14 @@
 		align-items: center;
 	}
 
-	.coin-price-row td {
+	.coin-price-row [role="cell"] {
 		display: block;
 		padding: 0;
 		border: none;
 		text-align: start;
 	}
 
-	.coin-price-row td::before {
+	.coin-price-row [role="cell"]::before {
 		content: attr(data-label);
 		display: block;
 		font-size: 0.75rem;
@@ -509,11 +477,7 @@
 	}
 
 	/* Chart row inside the same card */
-	.coin-price-table__chart-row {
-		display: block;
-	}
-
-	.coin-price-table__chart-row td {
+	.coin-price-table__chart-row [role="cell"] {
 		display: block;
 		padding: 0;
 	}
@@ -522,7 +486,7 @@
 		max-height: 0;
 	}
 
-	.coin-price-table__chart-row:not([hidden]) td {
+	.coin-price-table__chart-row:not([hidden]) [role="cell"] {
 		padding-top: 16px;
 		border-top: 1px solid var(--cp-border);
 	}
@@ -541,7 +505,6 @@
    ======================================== */
 @media (prefers-reduced-motion: reduce) {
 	.coin-price-item,
-	.coin-price-row td,
 	.coin-price-table__chart-inner,
 	.coin-price-table__chart-toggle,
 	.coin-price-table__image img {
