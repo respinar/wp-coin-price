@@ -83,7 +83,8 @@ $grid_cols = $show_image
 						</div>
 						<div class="coin-price-table__buy" role="cell" data-label="<?php esc_attr_e( 'خرید', 'coin-price' ); ?>">
 							<span class="coin-price-table__price-stack">
-								<span class="coin-price-table__price"><?php echo esc_html( Coin_Price_Data::format_price( $item['buy_price'] ) ); ?> <span class="coin-price-table__currency"><?php echo esc_html( $currency ); ?></span></span>
+								<span class="coin-price-table__price"><?php echo esc_html( Coin_Price_Data::format_price( $item['buy_price'] ) ); ?></span>
+								<span class="coin-price-table__currency"><?php echo esc_html( $currency ); ?></span>
 								<?php if ( $show_change ) : ?>
 									<span class="coin-price-table__price-change <?php echo esc_attr( $buy_cls ); ?>">
 										<span class="coin-price-table__arrow" aria-hidden="true"></span>
@@ -94,7 +95,8 @@ $grid_cols = $show_image
 						</div>
 						<div class="coin-price-table__sell" role="cell" data-label="<?php esc_attr_e( 'فروش', 'coin-price' ); ?>">
 							<span class="coin-price-table__price-stack">
-								<span class="coin-price-table__price"><?php echo esc_html( Coin_Price_Data::format_price( $item['sell_price'] ) ); ?> <span class="coin-price-table__currency"><?php echo esc_html( $currency ); ?></span></span>
+								<span class="coin-price-table__price"><?php echo esc_html( Coin_Price_Data::format_price( $item['sell_price'] ) ); ?></span>
+								<span class="coin-price-table__currency"><?php echo esc_html( $currency ); ?></span>
 								<?php if ( $show_change ) : ?>
 									<span class="coin-price-table__price-change <?php echo esc_attr( $sell_cls ); ?>">
 										<span class="coin-price-table__arrow" aria-hidden="true"></span>
