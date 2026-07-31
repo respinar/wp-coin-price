@@ -236,7 +236,6 @@ $history_columns = array_values(
 										<?php
 										$is_editing_cell = $editing && (int) $editing['id'] === (int) $item['id'];
 										$chg             = (float) $item['change_amount'];
-										$pct             = (float) $item['change_percent'];
 										$cls             = $chg >= 0 ? 'up' : 'down';
 										?>
 										<?php if ( $is_editing_cell ) : ?>
@@ -248,7 +247,6 @@ $history_columns = array_values(
 											</span>
 											<span class="coin-price-change <?php echo esc_attr( $cls ); ?>">
 												<?php echo esc_html( Coin_Price_Data::format_price( $chg ) ); ?>
-												(<?php echo esc_html( number_format( $pct, 2 ) ); ?>%)
 											</span>
 											<span class="coin-price-actions">
 												<a href="<?php echo esc_url( add_query_arg( array( 'page' => 'coin-price-prices', 'edit' => $item['id'], 'coin_id' => $filter ), admin_url( 'admin.php' ) ) ); ?>"><?php esc_html_e( 'ویرایش', 'coin-price' ); ?></a>
